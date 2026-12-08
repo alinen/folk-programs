@@ -1,0 +1,26 @@
+# Empty the files from pens 1.folk - 5.folk
+Wish $this is outlined white
+Wish $this is labelled Clear
+
+Claim $this says reset blue
+
+When the program save directory is /saveDir/ {
+  try {
+    set blueFiles [glob -nocomplain -directory $saveDir -- *.1.lines.txt]
+    set blueFilesLen [llength $blueFiles]
+    for {set i 0} {$i < $blueFilesLen} {incr i} {
+       set currentFile [lindex $blueFiles $i]
+       set fd [open $currentFile w]
+       close $fd
+    }
+    set fd [open "$saveDir/2.lines.txt" w]
+    close $fd
+    set fd [open "$saveDir/3.lines.txt" w]
+    close $fd
+    set fd [open "$saveDir/4.lines.txt" w]
+    close $fd
+    set fd [open "$saveDir/5.lines.txt" w]
+    close $fd
+  }
+}
+

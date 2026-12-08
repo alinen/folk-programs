@@ -1,0 +1,16 @@
+Wish $this is labelled Left
+
+When /nobody/ has a ball at x /x/ {
+  set x -300
+  Hold! Claim $this has a ball at x $x
+}
+
+When $this has a ball at x /x/ {
+  set x $x
+  Wish $this is labelled "The ball is at x $x"
+
+  sleep 0.1
+  set x [expr {$x + 20}]
+  if {$x > 300} {set x -300 } 
+  Hold! Claim $this has a ball at x $x
+}

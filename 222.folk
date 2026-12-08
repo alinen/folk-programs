@@ -1,0 +1,36 @@
+Wish $this is labelled Up
+
+When /nobody/ has a ball at y /y/ {
+  set y -300
+  Hold! Claim $this has a ball at y $y
+}
+
+When $this has a ball at y /y/ {
+  set y $y
+  Wish $this is labelled "The ball is at $y"
+
+  sleep 0.1
+  set y [expr {$y + 20}]
+  if {$y > 300} {set y -300 } 
+  Hold! Claim $this has a ball at y $y
+}
+
+
+#Wish $this is labelled Up
+#
+#When /nobody/ has a ball at /x/ y /y/ {
+#  set x 0
+#  set y -300
+#}
+#
+#When $this has a ball at x /x/ y /y/ {
+#  set x $x
+#  set y $y
+#  Wish $this is labelled "The ball is at $x $y"
+#  Wish $this is labelled $this
+#
+#  sleep 0.5
+#  set y [expr {$y + 20}]
+#  if {$y > 300} {set y -300 } 
+#  Hold! Claim $this has a ball at x $x y $y
+#}

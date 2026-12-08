@@ -1,0 +1,87 @@
+# A program that draws lines
+# Uses the color set by program 199.folk
+# The program 219.folk clears the lines
+
+Wish $this is outlined white
+Wish $this is labelled Draw
+
+When the quad library is /quadLib/ &\
+     the pose library is /poseLib/ &\
+     the quad changer is /quadChange/ &\
+     display /disp/ has width /displayWidth/ height /displayHeight/ &\
+     display /disp/ has intrinsics /displayIntrinsics/ &\
+     $this has quad /q/ { 
+
+  fn quadChange
+  set qq [quadChange $q "display $disp"]
+  lassign [$quadLib vertices $qq] topLeft topRight bottomRight bottomLeft
+
+  set gTopRight [$poseLib project $displayIntrinsics $displayWidth $displayHeight $topRight]
+  set from $gTopRight
+
+  When the program save directory is /saveDir/ {
+    try {
+      set pts [list ]
+      set len [llength $pts]
+      if {[file exists "$saveDir/218.lines.txt"]} {
+        set fd [open "$saveDir/218.lines.txt" r] 
+        while {![eof $fd]} {
+           gets $fd x 
+           gets $fd y 
+           if {$x ne ""} {
+             lappend pts [list $x $y]
+           }
+        }
+        close $fd
+        When the broadcast color is /cc/ {
+           Wish to draw a line onto $disp with points $pts width 4 color $cc 
+        }
+        When the broadcast color is /nothing/ {
+           Wish to draw a line onto $disp with points $pts width 4 color white
+        }
+      }
+
+      set len [llength $pts]
+      #Wish $this is labelled $len
+      if {$len > 0} {
+        set lasti [expr {$len - 1}]
+        set lastp [lindex $pts $lasti]
+        set dist [vec2 distance $lastp $from]
+        #Wish $this is labelled $dist
+        if {$dist > 10} {
+          set fd [open "$saveDir/218.lines.txt" a] 
+          set x [lindex $from 0]
+          set y [lindex $from 1]
+          puts $fd $x
+          puts $fd $y
+          close $fd
+        }
+      } else {
+        set fd [open "$saveDir/218.lines.txt" w] 
+        set x [lindex $from 0]
+        set y [lindex $from 1]
+        puts $fd $x
+        puts $fd $y
+        close $fd
+      }
+    }
+  }
+} 
+
+#set gTopRightX [lindex $topRight 0]
+#set gTopRightY [lindex $topRight 1]
+#set gBottomRightX [lindex $bottomRight 0]
+#set gBottomRightY [lindex $bottomRight 1]
+#set gBottomRightX [expr {$gTopRightX + 0.3 * ($gBottomRightX - $gTopRightX)}]
+#set gBottomRightY [expr {$gTopRightY + 0.3 * ($gBottomRightY - $gTopRightY)}]
+#set gBottomRight [list $gBottomRightX $gBottomRightY [lindex $bottomRight 2]]
+
+#set i 1
+#set len [llength $pts]
+#while {$i < $len} {
+#   set lasti [expr {$i - 1}] 
+#   set p1 [lindex $pts $lasti]
+#   set p2 [lindex $pts $i]
+#   Wish to draw a line onto $disp with points [list $p1 $p2] width 4 color red 
+#   set i [expr {$i + 1}]
+#}

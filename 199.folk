@@ -1,0 +1,79 @@
+
+# Tracey's adjacent hue range color wheel
+# remixed from Amanda's color wheel
+
+fn hueToRgb {p q t} {
+    if {$t < 0} {set t [expr {$t + 1}]}
+    if {$t > 1} {set t [expr {$t - 1}]}
+    if {$t < [expr {1/6.0}]} {return [expr {$p + ($q - $p) * 6.0 * $t}]}
+    if {$t < [expr {1/2.0}]} {return $q}
+    if {$t < [expr {2/3.0}]} {return [expr {$p + ($q - $p) * (2/3.0 - $t)}]}
+    return $p
+}
+
+fn hslToRgb {h s l} {
+    if {$s == 0} {
+        set r $l
+        set g $l
+        set b $l
+    } else {
+        if {$l < 0.5} {
+            set q [expr {$l * (1 + $s)}]
+        } else {
+            set q [expr {$l + $s - $l * $s}]
+        }
+        set p [expr {2 * $l - $q}]
+        set r [hueToRgb $p $q [expr {$h + 1/3.0}]]
+        set g [hueToRgb $p $q $h]
+        set b [hueToRgb $p $q [expr {$h - 1/3.0}]]
+    }
+    return [list $r $g $b 1.0]
+}
+
+When -nonatomically $this has quad /q/ {
+    # 1. Extract the 4 points from the quad {space {p1 p2 p3 p4}}
+    set points [lindex $q 1]
+    lassign $points topLeft topRight bottomRight bottomLeft
+
+    # 2. Extract X and Y for the top edge
+    lassign $topLeft x1 y1 z1
+    lassign $topRight x2 y2 z2
+
+    # 3. Calculate the angle directly frmo the 3D coordinates
+    set dx [expr {$x2 - $x1}]
+    set dy [expr {$y2 - $y1}]
+
+    set radians [expr {atan2($dy, $dx)}]
+    set degrees [expr {$radians * (180.0 / 3.14159265)}]
+    
+    # 5. Fill the page with the calculated color
+    set h [expr {($degrees + 180.0) / 360.0}]
+    set s 1.0
+    set l 0.5
+
+    set col [hslToRgb $h $s $l]
+
+    # Broadcast nearby hues
+    set hue1 [expr {$h - 30.0/360.0}]
+    set hue2 [expr {$h - 20.0/360.0}]
+    set hue3 [expr {$h - 20.0/360.0}]
+    set hue4 [expr {$h - 30.0/360.0}]
+
+    set col1 [hslToRgb $hue1 $s $l]
+    set col2 [hslToRgb $hue2 $s $l]
+    set col3 [hslToRgb $hue3 $s $l]
+    set col4 [hslToRgb $hue4 $s $l]
+
+    set hueRange [list $col1 $col2 $col $col3 $col4]
+
+    Claim the broadcast color is $col
+    Claim the hue range is $hueRange
+
+    Wish $this draws a circle with color $col \
+        filled true \
+        radius 7cm \
+        x 50% \
+        y 50%
+}
+
+

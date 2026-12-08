@@ -1,0 +1,11 @@
+# Empty the file 218.lines.txt
+Wish $this is outlined white
+Wish $this is labelled Clear
+
+When the program save directory is /saveDir/ {
+  try {
+    set fd [open "$saveDir/218.lines.txt" w]
+    close $fd
+  }
+}
+

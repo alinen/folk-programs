@@ -1,0 +1,56 @@
+#Wish $this is outlined blue
+Wish $this points right with length 1
+
+#When $this has resolved geometry /geom/ {
+#  set width [dict get $geom width]
+#  set height [dict get $geom height]
+#  set points [list [list 0 0] \
+#                   [list $width 0] \
+#                   [list $width $height] \
+#                   [list 0 $height] \
+#                   [list 0 0]]
+#
+#  Wish to draw a line onto $this with \
+#    points $points width 0.01 color green
+#}
+
+#When the clock time is /t/ {
+#  set col red
+#  set r [expr {(sin($t * 8)+1) * 5 + 0.5}]cm
+#  Wish $this is titled $col
+#  Wish $this draws a circle with color $col radius $r filled false thickness 0.5cm
+#}
+
+When the quad library is /quadLib/ &\
+     the pose library is /poseLib/ &\
+     the quad changer is /quadChange/ &\
+     display /disp/ has width /displayWidth/ height /displayHeight/ &\
+     display /disp/ has intrinsics /displayIntrinsics/ &\
+     $this has quad /q/ {
+
+  set points [lindex $q 1]
+  lassign $points topLeft topRight bottomRight bottomLeft  
+  #lassign $topLeft x y z
+
+  fn quadChange
+  set qq [quadChange $q "display $disp"]
+  lassign [$quadLib vertices $qq] topLeft topRight bottomRight bottomLeft
+  set from $topLeft
+
+  # Convert from program coordinates to screen coordinates
+  set from [$poseLib project $displayIntrinsics \
+                  $displayWidth $displayHeight \
+                  $from]
+  lassign $from x y
+  Wish $this is labelled $displayWidth
+  Wish $this is labelled $displayHeight
+  Wish to draw a line onto $disp with points [list [list 0 0] [list 640 480]] width 4 color red
+  Wish to draw a circle onto $disp with center [list 180 200] radius 10 thickness 5 color yellow filled true
+  Wish to draw a circle onto $disp with center [list 180 200] radius 10 thickness 5 color yellow filled true
+  Wish to draw a circle onto $disp with center [list 203 200] radius 10 thickness 5 color orange filled true
+  Wish to draw a circle onto $disp with center [list 233 200] radius 10 thickness 5 color red filled true
+  Wish to draw a circle onto $disp with center [list 263 200] radius 10 thickness 5 color green filled true
+  Wish to draw a circle onto $disp with center [list 293 200] radius 10 thickness 5 color blue filled true
+  Wish to draw a circle onto $disp with center [list 333 200] radius 10 thickness 5 color purple filled true
+  Wish to draw a circle onto $disp with center $from radius 10 thickness 5 color green filled true
+}

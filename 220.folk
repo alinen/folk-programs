@@ -1,0 +1,81 @@
+
+set littler 10
+set ncircles 10
+set totalcircles [expr {$ncircles * $ncircles}]
+
+When /nobody/ says init pellet /p/ {
+  set p [list]
+  for {set i 0} {$i < $totalcircles} {incr i} {
+    lappend p 1
+  }
+  Hold! Claim $this says init pellet $p
+}
+
+When 223 says reset pellets {
+  set p [list]
+  for {set i 0} {$i < $totalcircles} {incr i} {
+    lappend p 1
+  }
+  Hold! Claim $this says init pellet $p
+}
+
+When display /disp/ has width /displayWidth/ height /displayHeight/ &\
+     222 has a ball at y /y/ &\
+     221 has a ball at x /x/ &\
+     the clock time is /t/ &\
+     220 says init pellet /pellets/ {
+
+   set dx [expr {$displayWidth / $ncircles}]
+   set dy [expr {$displayHeight / $ncircles}]
+
+   set px [expr {$displayWidth / 2 + $x}] 
+   set py [expr {$displayHeight / 2 + $y}]
+   set rad [expr {50*(sin(2*$t)+1) + 20}]
+   
+   for {set i 0} {$i < $ncircles} {incr i} {
+     for {set j 0} {$j < $ncircles} {incr j} {
+       set idx [expr {$i * $ncircles + $j}]
+       set val [lindex $pellets $idx]
+       set posx [expr {$i * $dx + $littler}]
+       set posy [expr {$j * $dy + $littler}]
+       set d [expr {sqrt(($posx - $px)*($posx - $px) + ($posy - $py)*($posy - $py))}]
+       set overlap [expr {$littler + $rad}]
+       if {$d < $overlap} {
+          set val 0
+          lset pellets $idx $val
+       }
+
+       if {$val == 1} {
+          Wish to draw a circle onto $disp with center [list $posx $posy] color cyan \
+            filled true \
+            radius $littler 
+       }
+     }
+   }
+   Hold! Claim $this says init pellet $pellets
+
+   Wish to draw a circle onto $disp with center [list $px $py] color red \
+        filled true \
+        radius $rad 
+}
+
+#When the quad library is /quadLib/ &\
+#     the pose library is /poseLib/ &\
+#     the quad changer is /quadChange/ &\
+#     display /disp/ has width /displayWidth/ height /displayHeight/ &\
+#     display /disp/ has intrinsics /displayIntrinsics/ &\
+#     $this has quad /q/ &\
+#     222 has a ball at y /y/ &\
+#     221 has a ball at x /x/ &\
+#     the clock time is /t/ {
+
+#When /someone/ has a ball at x /x/ y /y/ {
+#   set radstr [expr {$y}]cm
+#   #Wish $this is labelled $rad
+#   #Wish $this is labelled $radstr
+#   Wish $this draws a circle with color red \
+#        filled true \
+#        radius $radstr \
+#        x 50% \
+#        y 50% 
+#}
