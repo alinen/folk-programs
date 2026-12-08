@@ -1,62 +1,13 @@
 # Implements a red pen
-#Wish $this is outlined red
-Wish $this is labelled Draw
+source /home/folk/folk-data/program/marker.folk
+Claim $this says red alive
 
-set color red
-When the quad library is /quadLib/ &\
-     the pose library is /poseLib/ &\
-     the quad changer is /quadChange/ &\
-     display /disp/ has width /displayWidth/ height /displayHeight/ &\
-     display /disp/ has intrinsics /displayIntrinsics/ &\
-     $this has quad /q/ { 
+When 2 says red alive {
+   Wish $this is labelled alive
+}
 
-  fn quadChange
-  set qq [quadChange $q "display $disp"]
-  lassign [$quadLib vertices $qq] topLeft topRight bottomRight bottomLeft
+When 7 says red count /rc/ & the MarkerFn is /function/ {
+  fn function
+  function $this $rc
+}
 
-  set gTopRight [$poseLib project $displayIntrinsics $displayWidth $displayHeight $topRight]
-  set from $gTopRight
-
-  When the program save directory is /saveDir/ {
-    try {
-      set pts [list ]
-      set len [llength $pts]
-      if {[file exists "$saveDir/$this.lines.txt"]} {
-        set fd [open "$saveDir/$this.lines.txt" r] 
-        while {![eof $fd]} {
-           gets $fd x 
-           gets $fd y 
-           if {$x ne ""} {
-             lappend pts [list $x $y]
-           }
-        }
-        close $fd
-        Wish to draw a line onto $disp with points $pts width 4 color $color 
-      }
-
-      set len [llength $pts]
-      #Wish $this is labelled $len
-      if {$len > 0} {
-        set lasti [expr {$len - 1}]
-        set lastp [lindex $pts $lasti]
-        set dist [vec2 distance $lastp $from]
-        #Wish $this is labelled $dist
-        if {$dist > 10} {
-          set fd [open "$saveDir/$this.lines.txt" a] 
-          set x [lindex $from 0]
-          set y [lindex $from 1]
-          puts $fd $x
-          puts $fd $y
-          close $fd
-        }
-      } else {
-        set fd [open "$saveDir/$this.lines.txt" w] 
-        set x [lindex $from 0]
-        set y [lindex $from 1]
-        puts $fd $x
-        puts $fd $y
-        close $fd
-      }
-    }
-  }
-} 
