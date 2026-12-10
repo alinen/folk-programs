@@ -6,8 +6,9 @@ When 2 says red alive {
    Wish $this is labelled alive
 }
 
-When 7 says red count /rc/ & the MarkerFn is /function/ {
+When 7 says Count2 /rc/ & the MarkerFn is /function/ {
   fn function
-  function $this $rc
+  function 2 $rc
+  Wish $this is labelled "draw $rc"
 }
 

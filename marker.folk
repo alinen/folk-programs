@@ -6,7 +6,7 @@ fn markerfn {pid fileId} {
      the quad changer is /quadChange/ &\
      display /disp/ has width /displayWidth/ height /displayHeight/ &\
      display /disp/ has intrinsics /displayIntrinsics/ &\
-     $pid has quad /q/ {
+     $this has quad /q/ {
 
     Wish $this is labelled here
     fn quadChange
@@ -20,8 +20,8 @@ fn markerfn {pid fileId} {
       try {
         set pts [list ]
         set len [llength $pts]
-        if {[file exists "$saveDir/$fileId.$pid.lines.txt"]} {
-          set fd [open "$saveDir/$fileId.$pid.lines.txt" r] 
+        if {[file exists "$saveDir/$fileId.$this.lines.txt"]} {
+          set fd [open "$saveDir/$fileId.$this.lines.txt" r] 
           while {![eof $fd]} {
              gets $fd x 
              gets $fd y 
@@ -41,7 +41,7 @@ fn markerfn {pid fileId} {
           set dist [vec2 distance $lastp $from]
           #Wish $this is labelled $dist
           if {$dist > 10} {
-            set fd [open "$saveDir/$fileId.$pid.lines.txt" a] 
+            set fd [open "$saveDir/$fileId.$this.lines.txt" a] 
             set x [lindex $from 0]
             set y [lindex $from 1]
             puts $fd $x
@@ -49,7 +49,7 @@ fn markerfn {pid fileId} {
             close $fd
           }
         } else {
-          set fd [open "$saveDir/$fileId.$pid.lines.txt" w] 
+          set fd [open "$saveDir/$fileId.$this.lines.txt" w] 
           set x [lindex $from 0]
           set y [lindex $from 1]
           puts $fd $x

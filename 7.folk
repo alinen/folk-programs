@@ -1,78 +1,65 @@
-When /nobody/ says init bluePenDown /bluePenDown/ blueCount /bc/ {
-   set bluePenDown false
-   set blueCount 0
-   Hold! Claim $this says init bluePenDown $bluePenDown blueCount $blueCount
-}
+set colors {black blue red orange yellow green}
+for { set i 1 } { $i < 2 } { incr i } {
 
-When 1 says blue alive & 7 says init bluePenDown /bd/ blueCount /bc/ {
-   set bluePenDown true
-   set blueCount $bc
-   Hold! Claim $this says init bluePenDown $bluePenDown blueCount $blueCount
-}
+  set PenDownI PenDown$i
+  set CountI Count$i
+  When /nobody/ says init $PenDownI /PenDown/ $CountI /bc/ {
+    set PenDown false
+    set Count 0
+    Hold! Claim $this says init $PenDownI $PenDown $CountI $Count
+  }
+  set color [lindex $colors $i]
 
-When /nobody/ says blue alive & 7 says init bluePenDown /bd/ blueCount /bc/ {
-   set bluePenDown $bd
-   set blueCount $bc
-   if {$bd eq true} {
-      set bluePenDown false
-      set blueCount [expr {$bc +1}]
-   }
-   Hold! Claim $this says init bluePenDown $bluePenDown blueCount $blueCount
-}
+  When $i says $color alive & 7 says init $PenDownI /bd/ $CountI /bc/ {
+    set PenDown true
+    set Count $bc
+    Hold! Claim $this says init $PenDownI $PenDown $CountI $Count
+  }
 
-When 6 says reset blue {
-   Hold! Claim $this says init bluePenDown false blueCount 0
-}
+  When /nobody/ says $color alive & 7 says init $PenDownI /bd/ $CountI /bc/ {
+    set PenDown $bd
+    set Count $bc
+    if {$bd eq true} {
+      set PenDown false
+      set Count [expr {$bc +1}]
+    }
+    Hold! Claim $this says init $PenDownI $PenDown $CountI $Count
+  }
 
-#When 7 says init bluePenDown /bluePenDown/ blueCount /blueCount/ {
-#   Wish $this is labelled $bluePenDown
-#   Wish $this is labelled $blueCount
-#}
+  When 6 says reset {
+     Hold! Claim $this says init $PenDownI false $CountI 0
+  }
 
-set color blue
+  When 7 says init $PenDownI /bd/ $CountI /bc/ {
+    Claim $this says $CountI $bc 
+  }
 
-When the quad library is /quadLib/ &\
-     the pose library is /poseLib/ &\
-     the quad changer is /quadChange/ &\
-     display /disp/ has width /displayWidth/ height /displayHeight/ &\
-     display /disp/ has intrinsics /displayIntrinsics/ &\
-     $this has quad /q/ & 7 says init bluePenDown /bd/ blueCount /bc/ {
+  Wish $this is labelled $color
+  When display /disp/ has width /displayWidth/ height /displayHeight/ &\
+      $this has quad /q/ &\
+      the program save directory is /saveDir/ {
 
-   Wish $this is labelled $bd
-   Wish $this is labelled $bc
-   Claim $this says blue count $bc 
-
-   fn quadChange
-   set qq [quadChange $q "display $disp"]
-   lassign [$quadLib vertices $qq] topLeft topRight bottomRight bottomLeft
-   
-   set gTopRight [$poseLib project $displayIntrinsics $displayWidth $displayHeight $topRight]
-   set from $gTopRight
-
-When the program save directory is /saveDir/ &\
-    {
-   try {
-        set files [glob -nocomplain -directory $saveDir -- *.1.lines.txt]
-        set filesLen [llength $files]
-        for {set i 0} {$i < $filesLen} {incr i} {
-	   set bluePts [list ]
-	   set len [llength $bluePts]
-           set currentFile [lindex $files $i]        
-	if {[file exists $currentFile]} {
-	   set fd [open $currentFile r]
-	   while {![eof $fd]} {
-	      gets $fd x
-	      gets $fd y
-	      if {$x ne ""} {
-	         lappend bluePts [list $x $y]
-	      }
-	   }
-	   close $fd
-	   #Wish $this is labelled $bluePts
-	   Wish to draw a line onto $disp with points $bluePts width 4 color $color
-	}
-      # end for
-     }
-   }
-}
+    try {
+      set files [glob -nocomplain -directory $saveDir -- *.$i.lines.txt]
+      set filesLen [llength $files]
+      Wish $this is labelled "$color $filesLen"
+      for {set j 0} {$j < $filesLen} {incr j} {
+        set bluePts [list ]
+        set len [llength $bluePts]
+        set currentFile [lindex $files $j]        
+        if {[file exists $currentFile]} {
+          set fd [open $currentFile r]
+          while {![eof $fd]} {
+            gets $fd x
+            gets $fd y
+            if {$x ne ""} {
+               lappend bluePts [list $x $y]
+            }
+          }
+          close $fd
+          Wish to draw a line onto $disp with points $bluePts width 4 color $color
+        }
+      }
+    } 
+  }
 }
